@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НМТ-2026 · Ліцей № 2 · Педрада</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root{
+    --navy:#0B2540;
+    --navy-2:#123354;
+    --teal:#2BA893;
+    --gold:#E8A33D;
+    --coral:#C0524D;
+    --blue:#2E6DA4;
+    --bg:#F7F8FA;
+    --surface:#FFFFFF;
+    --border:#E3E6EA;
+    --text:#16232E;
+    --muted:#6B7280;
+    --ice:#EAF4F2;
+    --display:'Play', sans-serif;
+    --body:'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--body);
+    background:var(--bg);
+    color:var(--text);
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:fixed; top:0; left:0; right:0; height:56px;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 20px; background:rgba(247,248,250,0.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--border); z-index:100;
+  }
+  .topbar.on-dark{ background:rgba(11,37,64,0.85); border-bottom:1px solid rgba(255,255,255,0.12); }
+  .brand{ font-family:var(--display); font-size:14px; letter-spacing:0.5px; color:var(--navy); }
+  .topbar.on-dark .brand{ color:#fff; }
+  .progress-wrap{ display:flex; align-items:center; gap:14px; }
+  .progress-count{ font-size:12.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .topbar.on-dark .progress-count{ color:#B9CBDA; }
+  .nav-btn{
+    width:34px; height:34px; border-radius:50%; border:1px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; justify-content:center; color:var(--navy); font-size:16px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .nav-btn:hover{ background:var(--ice); transform:translateY(-1px); }
+  .topbar.on-dark .nav-btn{ background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.2); color:#fff; }
+  .topbar.on-dark .nav-btn:hover{ background:rgba(255,255,255,0.16); }
+
+  /* ---------- SIDE DOTS ---------- */
+  .dotnav{
+    position:fixed; right:16px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:9px; z-index:100;
+  }
+  .dotnav .dot{
+    width:8px; height:8px; border-radius:50%; background:#C7CDD4; border:none; padding:0;
+    transition:all .2s ease; position:relative;
+  }
+  .dotnav .dot.active{ background:var(--teal); width:10px; height:10px; }
+  .on-dark ~ .dotnav .dot, body.dark-section .dotnav .dot{ background:rgba(255,255,255,0.3); }
+  body.dark-section .dotnav .dot.active{ background:var(--gold); }
+  .dot .tip{
+    position:absolute; right:20px; top:50%; transform:translateY(-50%);
+    background:var(--navy); color:#fff; font-size:11.5px; padding:5px 10px; border-radius:6px;
+    white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .15s ease;
+  }
+  .dot:hover .tip{ opacity:1; }
+
+  /* ---------- SLIDES ---------- */
+  .stage{ position:fixed; top:56px; left:0; right:0; bottom:0; overflow:hidden; }
+  .slide{
+    position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+    padding:56px 90px 56px 90px; opacity:0; pointer-events:none; transform:translateY(14px);
+    transition:opacity .35s ease, transform .35s ease;
+  }
+  .slide.active{ opacity:1; pointer-events:auto; transform:translateY(0); }
+  .slide.dark{ background:var(--navy); color:#fff; }
+  .slide-inner{ max-width:1180px; margin:0 auto; width:100%; }
+
+  .eyebrow{
+    display:flex; align-items:center; gap:10px; font-size:11.5px; letter-spacing:1.6px; font-weight:700;
+    color:var(--teal); text-transform:uppercase; margin-bottom:14px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:3px; background:var(--teal); border-radius:2px; }
+  .slide.dark .eyebrow{ color:var(--gold); }
+  .slide.dark .eyebrow::before{ background:var(--gold); }
+
+  h1.slide-title{ font-family:var(--display); font-size:40px; margin:0 0 8px; color:var(--navy); line-height:1.12; }
+  .slide.dark h1.slide-title{ color:#fff; }
+  .slide-sub{ font-size:14.5px; color:var(--muted); margin:0 0 26px; }
+  .slide.dark .slide-sub{ color:#B9CBDA; }
+
+  .footer-tag{
+    position:absolute; bottom:20px; left:90px; font-size:10.5px; color:var(--muted); letter-spacing:.2px;
+  }
+  .slide.dark .footer-tag{ color:rgba(255,255,255,0.45); }
+
+  /* ---------- HERO ---------- */
+  .hero-shapes{ position:absolute; right:70px; top:80px; display:flex; gap:14px; }
+  .hero-shapes .b{ width:70px; border-radius:20px; }
+  .hero-shapes .b1{ height:210px; background:var(--teal); margin-top:0; }
+  .hero-shapes .b2{ height:260px; background:var(--blue); margin-top:40px; }
+  .hero-shapes .b3{ height:60px; background:var(--gold); align-self:flex-end; }
+  .hero-title{ font-family:var(--display); font-size:64px; margin:18px 0 6px; }
+  .hero-sub{ font-size:19px; color:#D7E4EE; font-weight:400; margin-bottom:60px; }
+  .hero-meta{ font-size:13.5px; color:#93A9BC; }
+  .hero-tag{ font-size:12px; letter-spacing:2px; color:#93A9BC; font-weight:600; }
+
+  /* ---------- STAT CARDS ---------- */
+  .stat-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-top:6px; }
+  .stat-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 16px;
+    box-shadow:0 2px 10px rgba(16,40,66,0.05);
+  }
+  .stat-num{ font-family:var(--display); font-size:32px; color:var(--navy); }
+  .stat-num.pos{ color:var(--teal); }
+  .stat-num.neg{ color:var(--coral); }
+  .stat-label{ font-size:12px; color:var(--muted); margin-top:4px; line-height:1.35; }
+  .stat-sub{ font-size:11px; margin-top:5px; font-weight:700; }
+  .stat-sub.pos{ color:var(--teal); }
+  .stat-sub.neg{ color:var(--coral); }
+  .mini-row{ display:flex; gap:34px; margin-top:24px; }
+  .mini-stat .n{ font-family:var(--display); font-size:22px; color:var(--navy); }
+  .mini-stat .l{ font-size:11.5px; color:var(--muted); }
+
+  /* ---------- CHART CONTAINERS ---------- */
+  .chart-box{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; }
+  .chart-box canvas{ max-height:360px; }
+  .note{ font-size:12px; color:var(--muted); margin-top:14px; font-style:italic; }
+  .slide.dark .note{ color:#B9CBDA; }
+
+  /* ---------- TABS (electives by class) ---------- */
+  .tabs{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab-btn{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:8px 16px; border-radius:20px; font-size:13px; font-weight:600; transition:all .15s ease;
+  }
+  .tab-btn.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .tab-btn:hover:not(.active){ border-color:var(--teal); color:var(--teal); }
+
+  /* ---------- TWO COL ---------- */
+  .two-col{ display:grid; grid-template-columns:1.5fr 1fr; gap:22px; align-items:start; }
+  .side-panel{ background:var(--ice); border-radius:14px; padding:22px; }
+  .side-panel h4{ margin:0 0 14px; font-family:var(--display); font-size:15px; color:var(--navy); }
+  .side-row{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px solid rgba(11,37,64,0.08); font-size:13.5px; }
+  .side-row:last-child{ border-bottom:none; }
+  .side-row b{ color:var(--coral); }
+
+  /* ---------- ACHIEVEMENT ---------- */
+  .ach-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:50px; align-items:center; }
+  .winner{ display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+  .winner .badge{ width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--navy);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-family:var(--display);font-size:13px;flex-shrink:0;}
+  .winner .name{ font-weight:700; font-size:16px; }
+  .winner .meta{ font-size:12.5px; color:#B9CBDA; }
+  .ach-stat{ margin-bottom:22px; }
+  .ach-stat .n{ font-family:var(--display); font-size:36px; color:var(--gold); }
+  .ach-stat .l{ font-size:13px; color:#D7E4EE; }
+  .teachers-line{ margin-top:20px; font-size:13.5px; color:#D7E4EE; }
+  .teachers-line b{ color:#fff; }
+
+  /* ---------- FAIL TABLE ---------- */
+  .filter-row{ display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  table.fail-table{ width:100%; border-collapse:collapse; background:var(--surface); border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(16,40,66,0.05);}
+  table.fail-table th{ background:var(--ice); text-align:left; padding:10px 14px; font-size:12px; color:var(--navy); text-transform:uppercase; letter-spacing:.4px; }
+  table.fail-table td{ padding:10px 14px; font-size:13.5px; border-top:1px solid var(--border); }
+  table.fail-table tr.hidden{ display:none; }
+  .pill{ display:inline-block; padding:2px 9px; border-radius:10px; font-size:11px; font-weight:700; background:var(--ice); color:var(--navy);}
+
+  /* ---------- CONCLUSIONS ---------- */
+  .concl-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-top:10px; }
+  .concl-card{ background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  .concl-num{ font-family:var(--display); font-size:22px; color:var(--teal); margin-bottom:10px; }
+  .concl-card h3{ margin:0 0 8px; font-size:16px; color:var(--navy); }
+  .concl-card p{ margin:0; font-size:13px; color:var(--muted); line-height:1.5; }
+
+  /* ---------- CHECKLIST ---------- */
+  .checklist{ display:flex; flex-direction:column; gap:2px; }
+  .check-item{
+    display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-radius:10px; cursor:pointer;
+    transition:background .15s ease;
+  }
+  .check-item:hover{ background:var(--ice); }
+  .check-box{
+    width:20px; height:20px; border-radius:6px; border:2px solid var(--border); flex-shrink:0; margin-top:1px;
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease;
+  }
+  .check-item.checked .check-box{ background:var(--teal); border-color:var(--teal); }
+  .check-box svg{ width:12px; height:12px; opacity:0; transition:opacity .1s ease; }
+  .check-item.checked .check-box svg{ opacity:1; }
+  .check-text{ font-size:14px; line-height:1.45; color:var(--text); }
+  .check-item.checked .check-text{ color:var(--muted); text-decoration:line-through; }
+  .checklist-hint{ font-size:11.5px; color:var(--muted); margin-top:16px; display:flex; align-items:center; gap:6px; }
+
+  .group-tag{ display:inline-block; font-size:11px; font-weight:700; letter-spacing:.6px; color:var(--teal); text-transform:uppercase; margin-bottom:10px; }
+  .col-title{ font-family:var(--display); font-size:19px; color:var(--navy); margin-bottom:4px; }
+
+  /* ---------- CLOSING ---------- */
+  .closing-focus{ font-family:var(--display); font-size:30px; line-height:1.35; max-width:900px; margin:26px 0 40px; }
+  .closing-shapes{ position:absolute; right:90px; bottom:70px; display:flex; gap:12px; }
+  .closing-shapes .c{ width:44px; height:44px; border-radius:12px; }
+
+  /* ---------- KBD HINT ---------- */
+  .kbd-hint{ position:fixed; bottom:14px; right:16px; font-size:10.5px; color:var(--muted); z-index:90; display:flex; gap:6px; align-items:center;}
+  body.dark-section .kbd-hint{ color:#93A9BC; }
+  kbd{ background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1px 6px; font-family:var(--body); font-size:10px; }
+
+  @media (max-width: 980px){
+    .slide{ padding:40px 24px; }
+    .stat-grid{ grid-template-columns:repeat(2,1fr); }
+    .two-col, .ach-grid, .concl-grid{ grid-template-columns:1fr; }
+    h1.slide-title{ font-size:28px; }
+    .hero-title{ font-size:40px; }
+    .footer-tag, .dotnav{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="brand">НМТ-2026 · Ліцей № 2</div>
+  <div class="progress-wrap">
+    <button class="nav-btn" id="prevBtn" aria-label="Попередній">‹</button>
+    <span class="progress-count"><span id="curNum">1</span> / <span id="totNum">15</span></span>
+    <button class="nav-btn" id="nextBtn" aria-label="Наступний">›</button>
+  </div>
+</div>
+
+<div class="stage" id="stage"></div>
+
+<div class="dotnav" id="dotnav"></div>
+<div class="kbd-hint"><kbd>←</kbd><kbd>→</kbd> навігація</div>
+
+<script>
+/* ============================================================
+   DATA — усі значення звірені з вихідної презентації користувача
+   ============================================================ */
+const classes = ["11-А","11-Б","11-В","11-Г","11-Д","11-Е","11-Ж"];
+
+const participation = {
+  total:   [22,16,20,19,19,17,20],
+  notReg:  [1,1,1,3,2,12,14],
+  notShow: [2,1,0,2,1,0,0],
+  notSubm: [0,0,0,0,0,0,1],
+  took:    [19,14,19,14,16,5,5],
+  failed:  [1,2,2,4,3,0,2],
+  passed:  [18,12,17,10,13,5,3],
+  pct:     [94.7,85.7,89.5,71.4,81.3,100.0,60.0]
+};
+
+const mandatoryOverall = { hist:142.1, ukr:139.9, math:130.2 };
+const mandatoryByClass = {
+  ukr:  [135.4,141.6,143.5,139.0,140.8,144.4,134.6],
+  math: [122.6,135.1,133.2,120.1,135.4,143.0,132.3],
+  hist: [138.1,137.9,148.8,136.2,148.8,140.4,140.4]
+};
+
+const electiveOverall = [
+  {name:"Географія", n:18, avg:147.9},
+  {name:"Іноземна мова", n:47, avg:145.4},
+  {name:"Укр. література", n:10, avg:143.9},
+  {name:"Біологія", n:13, avg:139.8},
+  {name:"Фізика", n:7, avg:130.4}
+];
+
+// по класах: null = 0 учасників (немає даних)
+const electiveByClass = {
+  "Географія":      {n:[3,6,5,2,1,0,1], avg:[142.7,147.9,152,148,144,null,147]},
+  "Іноземна мова":  {n:[11,4,9,6,10,4,3], avg:[138.6,130.2,142.8,132,159,162.5,152]},
+  "Укр. література":{n:[1,1,5,3,0,0,0], avg:[105,134,152.4,147,null,null,null]},
+  "Біологія":       {n:[0,2,1,3,6,0,1], avg:[null,147,147,128.7,142.7,null,134]},
+  "Фізика":         {n:[4,1,1,0,0,1,0], avg:[116.3,100,134,null,null,169,null]}
+};
+
+const failsBySubject = [
+  {name:"Математика", n:11},
+  {name:"Фізика", n:2},
+  {name:"Іноземна мова", n:1},
+  {name:"Укр. література", n:1}
+];
+
+const failStudents = [
+  {cls:"11-А", name:"Дудко Вероніка", subj:"фізика"},
+  {cls:"11-Б", name:"Олійник Олександра", subj:"математика"},
+  {cls:"11-Б", name:"Майборода Андрій", subj:"фізика"},
+  {cls:"11-В", name:"Горієва Анастасія", subj:"математика"},
+  {cls:"11-В", name:"Петкогло Дмитро", subj:"математика"},
+  {cls:"11-Г", name:"Пономарчук Руслан", subj:"математика"},
+  {cls:"11-Г", name:"Колесник Наталія", subj:"математика"},
+  {cls:"11-Г", name:"Люльчак Валерія", subj:"математика, іноземна мова"},
+  {cls:"11-Г", name:"Бєлянінова", subj:"українська література"},
+  {cls:"11-Д", name:"Пономарчук Катерина", subj:"математика"},
+  {cls:"11-Д", name:"Гричаник Данило", subj:"математика"},
+  {cls:"11-Д", name:"Корміленко Аріна", subj:"математика"},
+  {cls:"11-Ж", name:"Абрамян Аріана", subj:"математика"},
+  {cls:"11-Ж", name:"Логвінова Карина", subj:"математика"}
+];
+
+const CH = { navy:"#0B2540", teal:"#2BA893", gold:"#E8A33D", coral:"#C0524D", blue:"#2E6DA4", grid:"#E3E6EA", muted:"#6B7280" };
+
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = CH.muted;
+
+/* ============================================================
+   SLIDE DEFINITIONS
+   ============================================================ */
+const slides = [];
+
+// ---- 1. HERO ----
+slides.push({ id:"hero", dark:true, dot:"Титул", render:(el)=>{
+  el.innerHTML = `
+    <div class="hero-shapes"><div class="b b1"></div><div class="b b2"></div><div class="b b3"></div></div>
+    <div class="hero-tag">ПЕДАГОГІЧНА РАДА · 2026</div>
+    <div class="hero-title">НМТ-2026</div>
+    <div class="hero-sub">Результати національного мультипредметного тесту</div>
+    <div class="hero-meta">Ліцей № 2 Покровської міської ради Донецької області</div>
+  `;
+}});
+
+// ---- 2. OVERVIEW ----
+slides.push({ id:"overview", dot:"Загальні результати", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Загальні результати</div>
+    <h1 class="slide-title">Участь у НМТ</h1>
+    <p class="slide-sub">Станом на 29 травня 2026 року</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">133</div><div class="stat-label">учні 11-х класів</div></div>
+      <div class="stat-card"><div class="stat-num">92</div><div class="stat-label">складали НМТ</div><div class="stat-sub">69,2%</div></div>
+      <div class="stat-card"><div class="stat-num pos">78</div><div class="stat-label">успішно склали</div><div class="stat-sub pos">84,8% від тих, хто складав</div></div>
+      <div class="stat-card"><div class="stat-num neg">14</div><div class="stat-label">не склали ≥ 1 предмет</div><div class="stat-sub neg">15,2% від тих, хто складав</div></div>
+      <div class="stat-card"><div class="stat-num">34</div><div class="stat-label">не реєструвалися</div></div>
+    </div>
+    <div class="mini-row">
+      <div class="mini-stat"><div class="n">6</div><div class="l">не з'явилися</div></div>
+      <div class="mini-stat"><div class="n">1</div><div class="l">не надав результати</div></div>
+    </div>
+  `;
+}});
+
+// ---- 3. PARTICIPATION BY CLASS ----
+slides.push({ id:"part-class", dot:"Участь за класами", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Результати за класами</div>
+    <h1 class="slide-title">Участь за класами</h1>
+    <p class="slide-sub">Кількість учнів: усього → складали → успішно склали. Наведіть курсор на стовпчик для деталей.</p>
+    <div class="chart-box"><canvas id="chart-part"></canvas></div>
+  `;
+  new Chart(el.querySelector("#chart-part"), {
+    type:"bar",
+    data:{ labels:classes, datasets:[
+      {label:"Усього учнів", data:participation.total, backgroundColor:"#A9B4BE", borderRadius:4},
+      {label:"Складали НМТ", data:participation.took, backgroundColor:CH.blue, borderRadius:4},
+      {label:"Успішно склали", data:participation.passed, backgroundColor:CH.teal, borderRadius:4},
+    ]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:2.6,
+      plugins:{
+        legend:{position:"bottom", labels:{usePointStyle:true, boxWidth:8, padding:18}},
+        tooltip:{
+          callbacks:{
+            afterBody:function(items){
+              var i = items[0].dataIndex;
+              var notReg = participation.notReg[i], notShow = participation.notShow[i], failed = participation.failed[i];
+              return ["Не реєструвались: "+notReg, "Не з'явились: "+notShow, "Не склали: "+failed];
+            }
+          }
+        }
+      },
+      scales:{ y:{ beginAtZero:true, max:24, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    }
+  });
+}});
+
+// ---- 4. MANDATORY OVERALL ----
+slides.push({ id:"mand-overall", dot:"Обов'язкові предмети", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Результати за предметами</div>
+    <h1 class="slide-title">Середній бал — обов'язкові предмети</h1>
+    <p class="slide-sub">Шкала 100–200 · по закладу · 92 учасники з кожного предмета</p>
+    <div class="chart-box"><canvas id="chart-mand"></canvas></div>
+  `;
+  new Chart(el.querySelector("#chart-mand"), {
+    type:"bar",
+    data:{ labels:["Історія України","Українська мова","Математика"],
+      datasets:[{ data:[mandatoryOverall.hist, mandatoryOverall.ukr, mandatoryOverall.math],
+        backgroundColor:[CH.blue, CH.blue, CH.coral], borderRadius:6, maxBarThickness:90 }]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:2.8,
+      plugins:{
+        legend:{display:false},
+        tooltip:{ callbacks:{ label:function(c){ return " Середній бал: "+String(c.raw).replace('.',','); } } }
+      },
+      scales:{ y:{ min:100, max:160, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    },
+    plugins:[{
+      id:"vallabel",
+      afterDatasetsDraw(chart){
+        const {ctx} = chart;
+        chart.data.datasets[0].data.forEach((v,i)=>{
+          const meta = chart.getDatasetMeta(0);
+          const bar = meta.data[i];
+          ctx.save(); ctx.fillStyle=CH.navy; ctx.font="700 13px Inter"; ctx.textAlign="center";
+          ctx.fillText(String(v).replace('.',','), bar.x, bar.y-8);
+          ctx.restore();
+        });
+      }
+    }]
+  });
+}});
+
+// ---- 5. ELECTIVE OVERALL ----
+slides.push({ id:"elec-overall", dot:"Предмети за вибором", render:(el)=>{
+  const rows = electiveOverall.map(s=>`<div class="side-row"><span>${s.name}</span><b style="color:var(--navy)">${s.n} уч.</b></div>`).join("");
+  el.innerHTML = `
+    <div class="eyebrow">Результати за предметами</div>
+    <h1 class="slide-title">Середній бал — предмети за вибором</h1>
+    <p class="slide-sub">Шкала 100–200 · по закладу</p>
+    <div class="two-col">
+      <div class="chart-box"><canvas id="chart-elec"></canvas></div>
+      <div class="side-panel"><h4>Кількість учасників</h4>${rows}
+        <div class="note" style="margin-top:14px">Найвищий середній бал: географія — 147,9</div>
+      </div>
+    </div>
+  `;
+  new Chart(el.querySelector("#chart-elec"), {
+    type:"bar",
+    data:{ labels:electiveOverall.map(s=>s.name), datasets:[{ data:electiveOverall.map(s=>s.avg),
+      backgroundColor:CH.blue, borderRadius:6 }]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:1.6,
+      plugins:{ legend:{display:false} },
+      scales:{ y:{ min:100, max:160, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    }
+  });
+}});
+
+// ---- 6. ACHIEVEMENT ----
+slides.push({ id:"achievement", dark:true, dot:"Досягнення", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Досягнення</div>
+    <h1 class="slide-title">Високі результати</h1>
+    <div class="ach-grid">
+      <div>
+        <p class="slide-sub" style="color:#D7E4EE">Троє учнів отримали максимальний результат 200 балів</p>
+        <div class="winner"><div class="badge">СП</div><div><div class="name">Павленко Софія</div><div class="meta">11-Д · математика</div></div></div>
+        <div class="winner"><div class="badge">СК</div><div><div class="name">Сапова Катерина</div><div class="meta">11-Д · іноземна мова</div></div></div>
+        <div class="winner"><div class="badge">ШД</div><div><div class="name">Шило Д.</div><div class="meta">11-Е · іноземна мова</div></div></div>
+        <div class="teachers-line">Учителі — <b>Ткачова Л. І.</b>, <b>Анасенко Н. О.</b></div>
+      </div>
+      <div>
+        <div class="ach-stat"><div class="n">27 учнів</div><div class="l">результат 160+</div></div>
+        <div class="ach-stat"><div class="n">10 учнів</div><div class="l">результат 180+</div></div>
+        <p class="slide-sub" style="color:#B9CBDA; margin-top:20px;">Це свідчить про наявність умов і педагогічних практик, які забезпечують високі освітні результати учнів.</p>
+      </div>
+    </div>
+  `;
+}});
+
+// ---- 7. SUCCESS BY CLASS ----
+slides.push({ id:"success-class", dot:"Успішність за класами", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Результати за класами</div>
+    <h1 class="slide-title">Успішність за класами</h1>
+    <p class="slide-sub">Успішно склали / кількість тих, хто складав НМТ · по закладу: <b style="color:var(--navy)">84,8%</b></p>
+    <div class="chart-box"><canvas id="chart-succ"></canvas></div>
+  `;
+  new Chart(el.querySelector("#chart-succ"), {
+    type:"bar",
+    data:{ labels:classes, datasets:[{ data:participation.pct,
+      backgroundColor:participation.pct.map(function(v){ return v<84.8?CH.coral:CH.teal; }), borderRadius:6 }]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:2.8,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label:function(c){ return " "+String(c.raw).replace('.',',')+"%"; },
+            afterBody:function(items){
+              var i = items[0].dataIndex;
+              return ["Складали: "+participation.took[i], "Успішно склали: "+participation.passed[i]];
+            }
+          }
+        }
+      },
+      scales:{ y:{ min:0, max:110, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    },
+    plugins:[{
+      id:"avgline",
+      afterDraw(chart){
+        const {ctx, chartArea, scales} = chart;
+        const y = scales.y.getPixelForValue(84.8);
+        ctx.save(); ctx.strokeStyle=CH.navy; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(chartArea.left, y); ctx.lineTo(chartArea.right, y); ctx.stroke();
+        ctx.restore();
+      }
+    }]
+  });
+}});
+
+// ---- 8. MANDATORY BY CLASS ----
+slides.push({ id:"mand-class", dot:"Обов'язкові за класами", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Обов'язкові предмети</div>
+    <h1 class="slide-title">Середній бал за класами</h1>
+    <p class="slide-sub">Українська мова · Математика · Історія України</p>
+    <div class="chart-box"><canvas id="chart-mandclass"></canvas></div>
+    <div class="note">11-Е — 5 учасників. 11-Ж — 5 учасників, 1 не надав результатів.</div>
+  `;
+  new Chart(el.querySelector("#chart-mandclass"), {
+    type:"bar",
+    data:{ labels:classes, datasets:[
+      {label:"Українська мова", data:mandatoryByClass.ukr, backgroundColor:CH.blue, borderRadius:4},
+      {label:"Математика", data:mandatoryByClass.math, backgroundColor:CH.coral, borderRadius:4},
+      {label:"Історія України", data:mandatoryByClass.hist, backgroundColor:CH.teal, borderRadius:4},
+    ]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:2.6,
+      plugins:{ legend:{position:"bottom", labels:{usePointStyle:true, boxWidth:8, padding:18}} },
+      scales:{ y:{ min:100, max:160, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    }
+  });
+}});
+
+// ---- 9. ELECTIVES BY CLASS (TABS) ----
+slides.push({ id:"elec-class", dot:"Предмети за вибором · класи", render:(el)=>{
+  const subjNames = Object.keys(electiveByClass);
+  el.innerHTML = `
+    <div class="eyebrow">Результати за предметами</div>
+    <h1 class="slide-title">Предмети за вибором — по класах</h1>
+    <p class="slide-sub">Оберіть предмет. У дужках на осі — кількість учнів, які його складали.</p>
+    <div class="tabs" id="elecTabs">
+      ${subjNames.map((n,i)=>`<button class="tab-btn ${i===0?'active':''}" data-subj="${n}">${n}</button>`).join("")}
+    </div>
+    <div class="chart-box"><canvas id="chart-elecclass"></canvas></div>
+    <div class="note" id="elecNote"></div>
+  `;
+  const ctx = el.querySelector("#chart-elecclass");
+  let chart = null;
+  function draw(subj){
+    const d = electiveByClass[subj];
+    const labels = [], data = [], colors = [];
+    const zeroClasses = [];
+    classes.forEach((c,i)=>{
+      if(d.n[i] > 0){ labels.push(`${c} (${d.n[i]})`); data.push(d.avg[i]); colors.push(CH.blue); }
+      else { zeroClasses.push(c); }
+    });
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type:"bar",
+      data:{ labels, datasets:[{ data, backgroundColor:colors, borderRadius:6, minBarLength:4 }]},
+      options:{ responsive:true, maintainAspectRatio:true, aspectRatio:2.9,
+        plugins:{ legend:{display:false} },
+        scales:{ y:{ min:95, max:180, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+      },
+      plugins:[{
+        id:"vallabel2",
+        afterDatasetsDraw(c){
+          const {ctx} = c;
+          const meta = c.getDatasetMeta(0);
+          c.data.datasets[0].data.forEach((v,i)=>{
+            const bar = meta.data[i];
+            ctx.save(); ctx.fillStyle=CH.navy; ctx.font="700 12px Inter"; ctx.textAlign="center";
+            ctx.fillText(String(v).replace('.',','), bar.x, bar.y-8);
+            ctx.restore();
+          });
+        }
+      }]
+    });
+    el.querySelector("#elecNote").textContent = zeroClasses.length
+      ? `Без учасників з цього предмета: ${zeroClasses.join(", ")}.`
+      : "";
+  }
+  draw(subjNames[0]);
+  el.querySelector("#elecTabs").addEventListener("click", (e)=>{
+    const btn = e.target.closest(".tab-btn"); if(!btn) return;
+    el.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    draw(btn.dataset.subj);
+  });
+}});
+
+// ---- 10. FAILS OVERVIEW ----
+slides.push({ id:"fails-overview", dot:"Хто не склав — предмети", render:(el)=>{
+  const rows = failsBySubject.map(s=>`<div class="side-row"><span>${s.name}</span><b>${s.n}</b></div>`).join("");
+  el.innerHTML = `
+    <div class="eyebrow">Учні, які не склали НМТ</div>
+    <h1 class="slide-title">14 учнів не склали НМТ</h1>
+    <p class="slide-sub">Одна учениця — з двох предметів; загалом 15 випадків нескладання НМТ</p>
+    <div class="two-col">
+      <div class="chart-box"><canvas id="chart-failsub"></canvas></div>
+      <div class="side-panel"><h4>Розподіл за предметами</h4>${rows}</div>
+    </div>
+  `;
+  new Chart(el.querySelector("#chart-failsub"), {
+    type:"bar",
+    data:{ labels:failsBySubject.map(s=>s.name), datasets:[{ data:failsBySubject.map(s=>s.n),
+      backgroundColor:CH.coral, borderRadius:6 }]},
+    options:{ responsive:true, maintainAspectRatio:true, aspectRatio:1.7,
+      plugins:{ legend:{display:false} },
+      scales:{ y:{ beginAtZero:true, max:12, grid:{color:CH.grid} }, x:{ grid:{display:false} } }
+    }
+  });
+}});
+
+// ---- 11. FAILS DETAIL (filterable table) ----
+slides.push({ id:"fails-detail", dot:"Хто не склав — список", render:(el)=>{
+  const filters = ["Усі", ...classes.filter(c=>failStudents.some(s=>s.cls===c))];
+  el.innerHTML = `
+    <div class="eyebrow">Учні, які не склали НМТ</div>
+    <h1 class="slide-title">Список за класами</h1>
+    <p class="slide-sub">Фільтруйте за класом</p>
+    <div class="filter-row" id="failFilters">
+      ${filters.map((f,i)=>`<button class="tab-btn ${i===0?'active':''}" data-cls="${f}">${f}</button>`).join("")}
+    </div>
+    <table class="fail-table">
+      <thead><tr><th>Клас</th><th>Учень(ця)</th><th>Предмет(и)</th></tr></thead>
+      <tbody id="failBody">
+        ${failStudents.map(s=>`<tr data-cls="${s.cls}"><td><span class="pill">${s.cls}</span></td><td>${s.name}</td><td>${s.subj}</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  el.querySelector("#failFilters").addEventListener("click",(e)=>{
+    const btn = e.target.closest(".tab-btn"); if(!btn) return;
+    el.querySelectorAll("#failFilters .tab-btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const cls = btn.dataset.cls;
+    el.querySelectorAll("#failBody tr").forEach(tr=>{
+      tr.classList.toggle("hidden", cls!=="Усі" && tr.dataset.cls!==cls);
+    });
+  });
+}});
+
+// ---- 12. CONCLUSIONS ----
+slides.push({ id:"conclusions", dot:"Висновки", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Висновки</div>
+    <h1 class="slide-title">НМТ-2026: підсумок</h1>
+    <div class="concl-grid">
+      <div class="concl-card"><div class="concl-num">01</div><h3>Достатній, але нерівномірний рівень</h3>
+        <p>Є позитивні результати й високі досягнення окремих учнів, водночас виявлено напрями для системного супроводу.</p></div>
+      <div class="concl-card"><div class="concl-num">02</div><h3>Високий потенціал учнів</h3>
+        <p>27 учнів мають 160+, 10 — 180+, троє отримали по 200 балів.</p></div>
+      <div class="concl-card"><div class="concl-num">03</div><h3>НМТ як інструмент управління</h3>
+        <p>Результати доцільно використовувати для внутрішнього аналізу якості освіти та планування роботи закладу.</p></div>
+    </div>
+  `;
+}});
+
+// ---- 13. RECOMMENDATIONS: TEACHERS ----
+slides.push({ id:"rec-teachers", dot:"Рекомендації · вчителі", render:(el)=>{
+  const items = [
+    "Провести аналіз результатів НМТ за змістовими темами та типами завдань, які викликали найбільші труднощі.",
+    "Посилити системну роботу з учнями, готуючи до НМТ.",
+    "Передбачати компетентнісні завдання, що потребують застосування знань у нових ситуаціях.",
+    "Урізноманітнювати форми поточного та діагностичного оцінювання.",
+    "Використовувати результати діагностичних робіт для своєчасного виявлення освітніх втрат та індивідуальних потреб.",
+    "Систематично повторювати базові поняття, працювати з нестандартними та комплексними завданнями."
+  ];
+  el.innerHTML = `
+    <div class="eyebrow">Рекомендації</div>
+    <h1 class="slide-title">Учителям-предметникам</h1>
+    <div class="checklist">
+      ${items.map((t,i)=>`<div class="check-item" data-i="${i}"><div class="check-box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="check-text">${t}</div></div>`).join("")}
+    </div>
+    <div class="checklist-hint">✓ Клікніть пункт, щоб відмітити під час обговорення — позначки не зберігаються після перезавантаження</div>
+  `;
+  el.querySelectorAll(".check-item").forEach(it=>{
+    it.addEventListener("click", ()=> it.classList.toggle("checked"));
+  });
+}});
+
+// ---- 14. RECOMMENDATIONS: GROUPS ----
+slides.push({ id:"rec-groups", dot:"Рекомендації · спільноти", render:(el)=>{
+  const prof = [
+    "Провести засідання за результатами НМТ-2026 із предметним аналізом сильних і проблемних сторін.",
+    "Розглянути ефективні методики підготовки учнів, які продемонстрували результати 160+.",
+    "Узагальнити та поширити досвід учителів, учні яких отримали високі результати.",
+    "Визначити показники для внутрішнього моніторингу якості освіти у 2026/2027 навчальному році."
+  ];
+  const class_ = [
+    "Посилити інформаційно-роз'яснювальну роботу щодо значення НМТ для подальшої освітньої траєкторії.",
+    "Проводити раннє профорієнтаційне консультування щодо вибору предметів НМТ.",
+    "Забезпечувати взаємодію з батьками щодо освітніх планів учнів та вибору траєкторії навчання."
+  ];
+  const mk = (arr, prefix) => arr.map((t,i)=>`<div class="check-item" data-i="${prefix}${i}"><div class="check-box"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="check-text">${t}</div></div>`).join("");
+  el.innerHTML = `
+    <div class="eyebrow">Рекомендації</div>
+    <h1 class="slide-title">Спільна відповідальність за результат</h1>
+    <div class="two-col" style="grid-template-columns:1fr 1fr;">
+      <div><div class="group-tag">Професійним спільнотам</div><div class="checklist">${mk(prof,"p")}</div></div>
+      <div><div class="group-tag">Класним керівникам</div><div class="checklist">${mk(class_,"c")}</div></div>
+    </div>
+    <div class="checklist-hint">✓ Позначки не зберігаються після перезавантаження сторінки</div>
+  `;
+  el.querySelectorAll(".check-item").forEach(it=>{
+    it.addEventListener("click", ()=> it.classList.toggle("checked"));
+  });
+}});
+
+// ---- 15. CLOSING ----
+slides.push({ id:"closing", dark:true, dot:"Завершення", render:(el)=>{
+  el.innerHTML = `
+    <div class="eyebrow">Ключовий орієнтир на 2026/2027 навчальний рік</div>
+    <div class="closing-focus">Цілеспрямована робота з виявленими освітніми потребами учнів, зменшення кількості низьких результатів, підтримка учнів із високим потенціалом та використання результатів НМТ для вдосконалення освітнього процесу.</div>
+    <h1 class="slide-title" style="margin-top:40px;">Дякую за увагу</h1>
+    <div class="closing-shapes"><div class="c" style="background:var(--teal)"></div><div class="c" style="background:var(--gold)"></div><div class="c" style="background:var(--blue)"></div></div>
+  `;
+}});
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const stage = document.getElementById("stage");
+const dotnav = document.getElementById("dotnav");
+const topbar = document.getElementById("topbar");
+let current = 0;
+
+slides.forEach((s, i)=>{
+  const div = document.createElement("div");
+  div.className = "slide" + (s.dark ? " dark" : "");
+  div.id = "slide-" + i;
+  const inner = document.createElement("div");
+  inner.className = "slide-inner";
+  div.appendChild(inner);
+  const tag = document.createElement("div");
+  tag.className = "footer-tag";
+  tag.textContent = "Ліцей № 2 Покровської міської ради Донецької області · НМТ-2026";
+  div.appendChild(tag);
+  stage.appendChild(div);
+
+  const dot = document.createElement("button");
+  dot.className = "dot";
+  dot.innerHTML = `<span class="tip">${i+1}. ${s.dot}</span>`;
+  dot.addEventListener("click", ()=> goTo(i));
+  dotnav.appendChild(dot);
+});
+
+document.getElementById("totNum").textContent = slides.length;
+
+function goTo(i){
+  if(i < 0 || i >= slides.length) return;
+  current = i;
+  document.querySelectorAll(".slide").forEach((el,idx)=>{
+    el.classList.toggle("active", idx===i);
+  });
+  document.querySelectorAll(".dot").forEach((el,idx)=>{
+    el.classList.toggle("active", idx===i);
+  });
+  document.getElementById("curNum").textContent = i+1;
+  topbar.classList.toggle("on-dark", !!slides[i].dark);
+  document.body.classList.toggle("dark-section", !!slides[i].dark);
+
+  const slideEl = document.getElementById("slide-"+i);
+  const inner = slideEl.querySelector(".slide-inner");
+  if(!slideEl.dataset.rendered){
+    slides[i].render(inner);
+    slideEl.dataset.rendered = "1";
+  }
+}
+
+document.getElementById("prevBtn").addEventListener("click", ()=>goTo(current-1));
+document.getElementById("nextBtn").addEventListener("click", ()=>goTo(current+1));
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="ArrowRight" || e.key===" ") { e.preventDefault(); goTo(current+1); }
+  if(e.key==="ArrowLeft") { e.preventDefault(); goTo(current-1); }
+  if(e.key==="Home") goTo(0);
+  if(e.key==="End") goTo(slides.length-1);
+});
+
+goTo(0);
+</script>
+</body>
+</html>
